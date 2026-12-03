@@ -3,7 +3,6 @@
  * BFCM 2026 Banner & Admin Notice for Block for Mailchimp
  *
  * Handles the Black Friday / Cyber Monday 2026 promotion banner and notice.
- * Expiry: December 5, 2026.
  *
  * @package BlockForMailchimp
  */
@@ -16,11 +15,6 @@ if ( ! class_exists( 'BPBFM_BFCM_Notice' ) ) {
     class BPBFM_BFCM_Notice {
 
         private static $instance = null;
-
-        /**
-         * End date for BFCM 2026 promotion (December 5, 2026 23:59:59 UTC).
-         */
-        const EXPIRY_TIMESTAMP = 1796515199;
 
         public static function get_instance() {
             if ( null === self::$instance ) {
@@ -38,15 +32,11 @@ if ( ! class_exists( 'BPBFM_BFCM_Notice' ) ) {
          * Check if promotion is currently active and not dismissed.
          */
         public function is_active() {
-            if ( time() > self::EXPIRY_TIMESTAMP ) {
+            if ( ! BPBFM_Deal::isActive() ) {
                 return false;
             }
 
             if ( get_user_meta( get_current_user_id(), 'bpbfm_bfcm_2026_dismissed', true ) ) {
-                return false;
-            }
-
-            if ( function_exists( 'bpbfm_fs' ) && bpbfm_fs()->can_use_premium_code() ) {
                 return false;
             }
 
@@ -87,7 +77,6 @@ if ( ! class_exists( 'BPBFM_BFCM_Notice' ) ) {
             }
 
             $nonce       = wp_create_nonce( 'bpbfm_bfcm_dismiss_nonce' );
-            $pricing_url = 'https://bplugins.com/products/mailchimp-block/pricing/?utm_source=all_mailchimp_blocks&utm_medium=bfcm_banner&utm_campaign=bfcm2026';
             ?>
             <div id="mcbBfcmBannerWrap" style="display:none;">
                 <style>
@@ -268,7 +257,11 @@ if ( ! class_exists( 'BPBFM_BFCM_Notice' ) ) {
 
                     <div class="mcbBfcmContent">
                         <div class="mcbBfcmHeaderRow">
-                            <h3 class="mcbBfcmTitle"><?php esc_html_e( "Mailchimp Block's Biggest Black Friday Sale is Live – Up to 45% OFF!", 'block-for-mailchimp' ); ?></h3>
+                            <h3 class="mcbBfcmTitle"><?php echo esc_html( sprintf(
+                                /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                                __( "Mailchimp Block's Biggest Black Friday Sale is Live – Save %s!", 'block-for-mailchimp' ),
+                                BPBFM_Deal::offText()
+                            ) ); ?></h3>
                         </div>
 
                         <p class="mcbBfcmDesc"><?php esc_html_e( 'The biggest deal of the year just arrived early! This is your once-a-year opportunity to upgrade to Mailchimp Block Pro at an exclusive price. Unlock 10+ ready-made themes, auto-popup forms, pattern library, and everything you need to grow your subscriber list!', 'block-for-mailchimp' ); ?></p>
@@ -283,7 +276,7 @@ if ( ! class_exists( 'BPBFM_BFCM_Notice' ) ) {
 
                     <div class="mcbBfcmAction">
                         <button type="button" class="mcbBfcmCloseBtn" id="mcbBfcmCloseBtn" aria-label="Dismiss banner" title="Dismiss">&times;</button>
-                        <a href="<?php echo esc_url( $pricing_url ); ?>" target="_blank" rel="noopener noreferrer" class="mcbBfcmCtaBtn">
+                        <a href="<?php echo esc_url( BPBFM_Deal::url() ); ?>" class="mcbBfcmCtaBtn">
                             <?php esc_html_e( 'Unlock PRO Features →', 'block-for-mailchimp' ); ?>
                         </a>
                     </div>

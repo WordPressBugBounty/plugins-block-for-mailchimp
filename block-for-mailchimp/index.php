@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Block for Mailchimp – Add Email Subscription Forms and Collect Leads
  * Description: Connect your MailChimp with your WordPress.
- * Version: 1.1.18
+ * Version: 1.1.19
  * Author: bPlugins
  * Author URI: http://bplugins.com
  * License: GPLv2 or later
@@ -17,7 +17,7 @@ if ( function_exists( 'bpbfm_fs' ) ) {
     bpbfm_fs()->set_basename( false, __FILE__ );
 } else {
     // Constant
-    define( 'BPBFM_PLUGIN_VERSION', ( isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '1.1.18' ) );
+    define( 'BPBFM_PLUGIN_VERSION', ( isset( $_SERVER['HTTP_HOST'] ) && 'localhost' === $_SERVER['HTTP_HOST'] ? time() : '1.1.19' ) );
     define( 'BPBFM_DIR', plugin_dir_url( __FILE__ ) );
     define( 'BPBFM_DIR_PATH', plugin_dir_path( __FILE__ ) );
     define( 'BPBFM_ASSETS_DIR', plugin_dir_url( __FILE__ ) . 'assets/' );
@@ -77,14 +77,16 @@ if ( function_exists( 'bpbfm_fs' ) ) {
                     __( 'Go Pro!', 'block-for-mailchimp' )
                 );
 
-                // Black Friday action link (active until December 5, 2026)
-                if ( time() <= 1796515199 && ( ! function_exists( 'bpbfm_fs' ) || ! bpbfm_fs()->can_use_premium_code() ) ) {
-                    $bfcmUrl = 'https://bplugins.com/products/mailchimp-block/pricing/?utm_source=plugins_page&utm_medium=bfcm_action_link&utm_campaign=bfcm2026';
-                    $links['bfcm'] = sprintf(
-                        '<a href="%s" style="%s" target="_blank" rel="noopener noreferrer">%s</a>',
-                        esc_url( $bfcmUrl ),
-                        'color:#d63638;font-weight:bold;',
-                        __( 'Black Friday: Save 45%!', 'block-for-mailchimp' )
+                if ( BPBFM_Deal::isActive() ) {
+                    $links['bfcm-deal'] = sprintf(
+                        '<a href="%s" style="%s">%s</a>',
+                        esc_url( BPBFM_Deal::url() ),
+                        esc_attr( 'color: #dc2626; font-weight: 700;' ),
+                        esc_html( sprintf(
+                            /* translators: %s: The discount, e.g. "45%" or "up to 60%". */
+                            __( 'Get Pro Now and Save %s in this BFCM!', 'block-for-mailchimp' ),
+                            BPBFM_Deal::offText()
+                        ) )
                     );
                 }
             }
@@ -93,6 +95,7 @@ if ( function_exists( 'bpbfm_fs' ) ) {
 
         public function load_classes() {
             require_once plugin_dir_path( __FILE__ ) . '/mailchimp/API.php';
+            require_once plugin_dir_path( __FILE__ ) . '/includes/Deal.php';
             require_once plugin_dir_path( __FILE__ ) . '/includes/admin-menu.php';
             require_once plugin_dir_path( __FILE__ ) . '/shortCode.php';
             require_once plugin_dir_path( __FILE__ ) . '/includes/BFCMNotice.php';

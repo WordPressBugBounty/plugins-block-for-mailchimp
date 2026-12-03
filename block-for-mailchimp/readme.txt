@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, mailchimp, email, marketing, newsletter
 Requires at least: 6.5
 Tested up to: 7.0
-Stable tag: 1.1.18
+Stable tag: 1.1.19
 Requires PHP: 7.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -212,6 +212,10 @@ Please report security bugs found in the source code of the MailChimp Block plug
 
 
 == Changelog ==
+
+= 1.1.19 - 2 December, 2026 =
+* New: Black Friday deal page under the Mailchimp menu, with live sale prices and a countdown. It shows only until the sale ends, and only on sites without Pro.
+* Update: The Black Friday banners and the link on the Plugins page now open the deal page.
 
 = 1.1.18 - 17 November, 2026 =
 * New: Added Black Friday / Cyber Monday promotional banner and dashboard notifications.
